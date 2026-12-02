@@ -7,6 +7,20 @@
 <meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* ===== Brand tokens – MENACHEM KATZBURG | PHOTOS & VIDEO ===== */
+:root{
+  --color-charcoal:#0F0F0F;   /* ~60% – backgrounds, dark surfaces, text on light */
+  --color-pearl:#F8F8F8;      /* ~30% – light surfaces, text on dark */
+  --color-gold:#C5A059;       /* ~10% – CTA, thin dividers, active states */
+  --color-paper:#FFFFFF;      /* printed document page only */
+  --color-error:#E5534B;      /* form validation only */
+  /* derived tints (alpha of the three brand colors – no new hues) */
+  --pearl-90:rgba(248,248,248,.9);--pearl-70:rgba(248,248,248,.7);--pearl-55:rgba(248,248,248,.55);--pearl-40:rgba(248,248,248,.4);
+  --pearl-20:rgba(248,248,248,.2);--pearl-12:rgba(248,248,248,.12);--pearl-08:rgba(248,248,248,.08);--pearl-05:rgba(248,248,248,.05);
+  --charcoal-70:rgba(15,15,15,.72);--charcoal-62:rgba(15,15,15,.64);--charcoal-40:rgba(15,15,15,.4);--charcoal-12:rgba(15,15,15,.12);--charcoal-06:rgba(15,15,15,.06);
+  --gold-35:rgba(197,160,89,.35);--gold-15:rgba(197,160,89,.15);
+}
+
 :root{--ink:#1D1D1F;--sub:#6E6E73;--mute:#86868B;--line:#D2D2D7;--soft:#F5F5F7;--paper:#FBFBFD;--accent:#1D1D1F;--accent-soft:#F0F0F2;--ok:#1D1D1F;--okbg:#F0F0F2;--warn:#B3261E;--r:18px}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Heebo",-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
@@ -50,7 +64,7 @@ input:focus{border-color:var(--accent);background:#fff}
 .chip input:checked+span::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px #fff}
 .grp{margin-bottom:16px}.gl{font-size:13px;color:var(--sub);font-weight:500;margin-bottom:8px}
 .other{margin-top:8px;display:none}.other.on{display:block}
-.sep{height:1px;background:#EFEFF2;margin:8px 0 20px}
+.sep{height:1px;background:var(--pearl-08);margin:8px 0 20px}
 
 /* side */
 .side{position:sticky;top:76px}
@@ -313,6 +327,88 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-ca
 .newbar{display:flex;margin:22px 0 -6px}
 .newbar .btn{font-size:15px;padding:11px 22px}
 #reset{display:none}
+
+/* ================= Luxury theme (single source of colour) ================= */
+:root{color-scheme:dark;
+  --ink:var(--color-pearl);--sub:var(--pearl-70);--mute:var(--pearl-55);--line:var(--pearl-20);--soft:var(--pearl-05);--paper:var(--color-charcoal);
+  --accent:var(--color-gold);--accent-soft:var(--gold-15);--glass:var(--pearl-05);--gline:var(--pearl-12)}
+html,body{background:var(--color-charcoal)}
+body{background-image:none;color:var(--color-pearl)}
+::selection{background:var(--color-gold);color:var(--color-charcoal)}
+/* bar + brand */
+.bar{background:rgba(15,15,15,.82);border-bottom:1px solid var(--pearl-08);box-shadow:none}
+.brand,.brand .b1{color:var(--color-pearl)}
+.brand .b2{color:var(--pearl-55)}
+.hbrand .b1{color:var(--color-pearl)}
+.hbrand .b2{color:var(--color-gold)}
+.pill{background:transparent;border:1px solid var(--pearl-20);color:var(--color-pearl)}
+.prog{color:var(--pearl-55)}.prog .track{background:var(--pearl-12)}.prog .fill{background:var(--color-gold)}
+/* type */
+h1,h2,h3,.colhead,.static,.card h2{color:var(--color-pearl)}
+h2 small,.lead,.card .sub,.hint,.static b,.gl,.f label,.k{color:var(--pearl-55)}
+.eyebrow{color:var(--pearl-70)}
+/* surfaces */
+.card,.sum,.row,.sec,.empty,.lock .box{background:var(--pearl-05);border:1px solid var(--pearl-12);color:var(--color-pearl)}
+/* fields */
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],input[type=search],input[type=password],textarea{
+  background:var(--pearl-05);border:1px solid var(--pearl-20);color:var(--color-pearl)}
+input::placeholder,textarea::placeholder{color:var(--pearl-40)}
+input:focus,textarea:focus{background:var(--pearl-08);border-color:var(--color-gold);box-shadow:0 0 0 3px var(--gold-15)}
+input.filled,textarea.filled{background:var(--pearl-05);border-color:var(--pearl-20)}
+input.err{background:rgba(229,83,75,.1);border-color:var(--color-error);box-shadow:none}
+.money::after{color:var(--pearl-55)}
+/* buttons – gold = the one primary action */
+.btn.primary{background:var(--color-gold);color:var(--color-charcoal);border:1px solid var(--color-gold)}
+.btn.primary:hover{background:transparent;color:var(--color-gold)}
+.btn.ghost,.btn.wa{background:transparent;color:var(--color-pearl);border:1px solid var(--pearl-20);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn.ghost:hover,.btn.wa:hover{background:var(--pearl-05);border-color:var(--color-gold)}
+.btn:focus-visible,.linkbtn:focus-visible,summary:focus-visible{outline:2px solid var(--color-gold);outline-offset:2px}
+.linkbtn{color:var(--color-pearl)}.linkbtn:hover{color:var(--color-gold)}
+.msg.ok{color:var(--pearl-70)}
+.msg,.msg.err{color:var(--color-error)}
+footer{color:var(--pearl-55);border-color:var(--pearl-08)}
+.tabs{background:var(--pearl-05);border:1px solid var(--pearl-12)}
+.tabs button{color:var(--pearl-55)}
+.tabs button.on{background:transparent;color:var(--color-gold);box-shadow:inset 0 0 0 1px var(--color-gold)}
+.tabs .cnt,.tabs button:not(.on) .cnt{background:var(--pearl-08);color:var(--color-pearl)}
+.chip span{background:var(--pearl-05);border:1px solid var(--pearl-20);color:var(--color-pearl)}
+.chip:hover span{border-color:var(--pearl-40)}
+.chip input:checked+span{border:1px solid var(--color-gold);box-shadow:inset 0 0 0 1px var(--color-gold);background:var(--gold-15);color:var(--color-pearl)}
+.chip input:checked+span::after{border-color:var(--color-gold)}
+.sep{background:var(--pearl-08)}
+.sum .k,.sum .when,.sum .small{color:var(--pearl-55)}
+.sum .who,.sum li{color:var(--color-pearl)}
+.sum li{border-color:var(--pearl-08)}
+.sum li::before{color:var(--color-gold)}
+.sum li.none{color:var(--pearl-40)}
+.sum .tot{border-color:var(--color-gold)}
+.sum .tot b,.sum .tot span{color:var(--color-pearl)}
+.result{background:var(--pearl-05);border:1px solid var(--color-gold);box-shadow:none}
+.result .code{color:var(--pearl-55)}.result .code b{color:var(--color-gold)}
+.row .t{color:var(--color-pearl)}
+.row .m{color:var(--pearl-55)}.row .m code{color:var(--color-pearl)}
+.st.sent{background:var(--pearl-08);color:var(--pearl-70);border:1px solid var(--pearl-12)}
+.st.signed{background:transparent;color:var(--color-gold);border:1px solid var(--color-gold)}
+.filter button{background:transparent;color:var(--pearl-55);border-color:var(--pearl-20)}
+.filter button.on{border-color:var(--color-gold);color:var(--color-gold)}
+.store,.ed-note{color:var(--pearl-55)}
+.ed-note code{background:var(--pearl-08);color:var(--color-pearl)}
+.ed-state{background:var(--pearl-05);color:var(--pearl-55);border:1px solid var(--pearl-12)}
+.ed-state.mod{background:transparent;color:var(--color-gold);border-color:var(--color-gold)}
+.sec.changed{box-shadow:inset 0 0 0 1px var(--color-gold)}
+.sec-h .num{color:var(--color-gold)}
+.cl textarea{background:var(--pearl-05);border-color:var(--pearl-20);color:var(--color-pearl)}
+.ic{color:var(--pearl-55)}.ic:hover{background:rgba(229,83,75,.12);color:var(--color-error)}
+.del{color:var(--color-error)!important}
+.lock{background:var(--color-charcoal)}
+.lock .w{color:var(--color-pearl)}.lock .w2{color:var(--color-gold)}
+.lock p{color:var(--pearl-55)}
+.lock .err{color:var(--color-error)}
+.warnbox{background:var(--pearl-05);color:var(--color-pearl);border:1px solid var(--pearl-12)}
+.confirm span{color:var(--pearl-70)}
+.lock .btn{background:var(--color-gold);color:var(--color-charcoal);border:1px solid var(--color-gold)}
+.lock .btn:hover{background:transparent;color:var(--color-gold)}
+.linkbtn.red{color:var(--color-error)}
 </style>
 </head>
 <body>
