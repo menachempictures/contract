@@ -424,7 +424,7 @@ footer{color:var(--pearl-55);border-color:var(--pearl-08)}
 </style>
 <script>
 /* auto-refresh to the latest published version (GitHub Pages / Safari cache) */
-(function(){var APP_VERSION="202612080941";try{fetch(new URL("../version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
+(function(){var APP_VERSION="202612080946";try{fetch(new URL("../version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
  if(v&&v!==APP_VERSION&&new URLSearchParams(location.search).get("v")!==v){location.replace(location.pathname+"?v="+v+location.hash)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -868,10 +868,13 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dat
 renderSum();
 
 /* always start clean – also when Safari restores form values or the page from cache */
-function freshForm(){fill({crew:[],deliv:[]});$("result").classList.remove("on");$("genMsg").textContent="";current=null;showTab("new")}
+function clearResult(){$("result").classList.remove("on");$("r_link").value="";$("r_code").textContent="";$("r_open").href="#";$("r_msg").textContent="";$("r_terms").classList.remove("on");current=null}
+function freshForm(){fill({crew:[],deliv:[]});clearResult();$("genMsg").textContent="";showTab("new")}
+/* any change after a link was made hides that link, so an old link can't go out with new details */
+["input","change"].forEach(ev=>$("v-new").addEventListener(ev,e=>{if(!current||e.target.closest("#result"))return;clearResult();$("genMsg").className="msg";$("genMsg").textContent="הפרטים השתנו – לחץ שוב על 'יצירת קישור ללקוח' לקישור חדש."}));
 freshForm();
 window.addEventListener("pageshow",e=>{if(e.persisted)freshForm()});
-$("resetTop").onclick=()=>{freshForm();window.scrollTo({top:0,behavior:"smooth"})};
+$("resetTop").onclick=()=>{freshForm();$("genMsg").className="msg ok";$("genMsg").textContent="טופס חדש – הקישור הקודם נשמר ברשימת החוזים.";window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("a_quote").focus({preventScroll:true}),300)};
 if(TERMS_RESET){$("edSaved").textContent="נוסח החוזה עודכן לגרסה החדשה – עריכות מגרסה קודמת אופסו.";renderEditor()}
 </script>
 </body>

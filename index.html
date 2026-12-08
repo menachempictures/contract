@@ -576,7 +576,7 @@ summary .chev::before,summary .chev::after{background:var(--color-gold)}
 </style>
 <script>
 /* auto-refresh to the latest published version (GitHub Pages / Safari cache) */
-(function(){var APP_VERSION="202612080941";try{fetch(new URL("version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
+(function(){var APP_VERSION="202612080946";try{fetch(new URL("version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
  if(v&&v!==APP_VERSION&&new URLSearchParams(location.search).get("v")!==v){location.replace(location.pathname+"?v="+v+location.hash)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
@@ -814,8 +814,12 @@ $("clearPad").onclick=()=>{ctx.clearRect(0,0,pad.width,pad.height);hasSig=false;
 
 /* local draft */
 const FIELDS=["c_name","c_id","c_phone","c_email","e_type","e_date","e_loc","e_from","e_to","s_name"];
-function save(){try{const d={};FIELDS.forEach(k=>d[k]=$(k).value);localStorage.setItem("mp_contract_draft",JSON.stringify(d))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem("mp_contract_draft")||"null");if(d){FIELDS.forEach(k=>{if(d[k]){$(k).value=d[k];mark($(k))}});
+/* each link keeps its own draft – details typed for one link never appear in another */
+const DRAFT_KEY=(()=>{const h=location.hash.slice(1)||"general";let x=5381;for(const ch of h)x=((x*33)^ch.charCodeAt(0))>>>0;return "mp_draft_"+x.toString(36)+"_"+h.length})();
+try{localStorage.removeItem("mp_contract_draft")}catch(e){}
+window.addEventListener("hashchange",()=>location.reload());
+function save(){try{const d={};FIELDS.forEach(k=>d[k]=$(k).value);localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");if(d){FIELDS.forEach(k=>{if(d[k]){$(k).value=d[k];mark($(k))}});
   updHours()}}catch(e){}
 progress();
 
