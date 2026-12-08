@@ -611,6 +611,7 @@ async function encode(c){
   m|=(ZONES.indexOf(c.zone)+1)<<13;m|=(DRONES.indexOf(c.drone)+1)<<15;
   const parts=[m.toString(36),b36(c.total),b36(c.dep),b36(c.extra),b36(c.refund),hex(c.crewOther)];
   if(c.quote)parts.push("q"+hex(c.quote));
+  if(c.uid)parts.push("i"+c.uid);
   const d=diffTerms(BASE_TERMS,TERMS);if(d)parts.push(await packTerms(d));
   const body=parts.join("-");
   return "c-"+body+"-"+chk(body);
@@ -694,10 +695,11 @@ let current=null;
 $("gen").onclick=async()=>{
   const c=read();
   if(!c.crew.length&&!c.deliv.length&&!c.total){$("genMsg").className="msg err";$("genMsg").textContent="סמנו צוות, תוצר או סכום.";return}
+  c.uid=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const hash=await encode(c),code=hash.slice(-3).toUpperCase(),link=CLIENT_URL+"#"+hash;
   const gb=$("gen"),gl=gb.textContent;gb.disabled=true;gb.textContent="יוצר קישור קצר…";
   const short=await shorten(link);gb.disabled=false;gb.textContent=gl;
-  current={...c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),code,link,short:short||"",status:"sent",createdAt:new Date().toISOString()};
+  current={...c,id:c.uid,code,link,short:short||"",status:"sent",createdAt:new Date().toISOString()};
   await putRec(current);
   $("r_code").textContent=code;$("r_link").value=sendLink(current);$("r_open").href=link;$("result").classList.add("on");
   $("genMsg").className="msg ok";$("genMsg").textContent="נשמר ברשימת החוזים";
