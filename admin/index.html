@@ -644,8 +644,23 @@ try{localStorage.removeItem("mp_admin_form")}catch(e){}
 /* ---- וואטסאפ ---- */
 function waNum(p){let d=(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="972"+d.slice(1);return d}
 function openLink(url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+/* ---- short link (is.gd, fallback v.gd) – JSONP so it works from a static page ---- */
+function jsonp(url,ms){return new Promise((res,rej)=>{
+  const cb="__sh"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sc=document.createElement("script");
+  const done=(v,err)=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();err?rej(err):res(v)};
+  const t=setTimeout(()=>done(null,new Error("timeout")),ms);
+  window[cb]=d=>done(d);sc.onerror=()=>done(null,new Error("network"));
+  sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;document.head.appendChild(sc)})}
+async function shorten(long){
+  for(const host of ["https://is.gd","https://v.gd"]){
+    try{const d=await jsonp(`${host}/create.php?format=json&url=${encodeURIComponent(long)}`,7000);
+      if(d&&d.shorturl&&/^https:\/\/(is|v)\.gd\/\w+$/.test(d.shorturl))return d.shorturl}catch(e){}
+  }
+  return null;
+}
+const sendLink=r=>r.short||r.link;
 function waSend(rec){
-  const text=`שלום${rec.name?" "+rec.name:""}, מצורף ההסכם לשירותי הצילום מ-Menachem Pictures.\nנא לעבור על הפרטים, למלא, לחתום ולשלוח בחזרה 🙏\n${rec.link}`;
+  const text=`שלום${rec.name?" "+rec.name:""}, מצורף ההסכם לשירותי הצילום מ-Menachem Pictures.\nנא לעבור על הפרטים, למלא, לחתום ולשלוח בחזרה 🙏\n${sendLink(rec)}`;
   openLink(`https://wa.me/${waNum(rec.phone)}?text=`+encodeURIComponent(text));
 }
 
@@ -680,10 +695,13 @@ $("gen").onclick=async()=>{
   const c=read();
   if(!c.crew.length&&!c.deliv.length&&!c.total){$("genMsg").className="msg err";$("genMsg").textContent="סמנו צוות, תוצר או סכום.";return}
   const hash=await encode(c),code=hash.slice(-3).toUpperCase(),link=CLIENT_URL+"#"+hash;
-  current={...c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),code,link,status:"sent",createdAt:new Date().toISOString()};
+  const gb=$("gen"),gl=gb.textContent;gb.disabled=true;gb.textContent="יוצר קישור קצר…";
+  const short=await shorten(link);gb.disabled=false;gb.textContent=gl;
+  current={...c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),code,link,short:short||"",status:"sent",createdAt:new Date().toISOString()};
   await putRec(current);
-  $("r_code").textContent=code;$("r_link").value=link;$("r_open").href=link;$("result").classList.add("on");
-  $("genMsg").className="msg ok";$("genMsg").textContent="נשמר ברשימת החוזים";$("r_msg").textContent="";
+  $("r_code").textContent=code;$("r_link").value=sendLink(current);$("r_open").href=link;$("result").classList.add("on");
+  $("genMsg").className="msg ok";$("genMsg").textContent="נשמר ברשימת החוזים";
+  $("r_msg").className=short?"msg ok":"msg";$("r_msg").textContent=short?"נוצר קישור קצר – זה הקישור לשליחה ללקוח.":"לא ניתן היה ליצור קישור קצר כרגע – אפשר לשלוח את הקישור המלא, הוא עובד אותו דבר.";
   const tw=$("r_terms"),nm=modifiedCount();
   tw.classList.toggle("on",nm>0);tw.textContent=nm?`הקישור כולל את הנוסח הערוך של החוזה (${nm===1?"פרק אחד שונה":nm+" פרקים שונו"}).`+(link.length>4000?" הקישור ארוך – אם הוואטסאפ חותך אותו, שלחו בהעתקה.":""):"";
   $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -702,7 +720,7 @@ function renderList(){
   $("rows").innerHTML=rows.map(r=>`<div class="row" data-id="${esc(r.id)}">
     <div>
       <div class="t">${esc(r.name||"ללא שם")} <button class="st ${r.status}" data-a="status" type="button">${r.status==="signed"?"✓ נחתם":"ממתין לחתימה"}</button></div>
-      <div class="m">${r.quote?`<span>הצעת מחיר <code>${esc(r.quote)}</code></span>`:""}<span>קוד <code>${esc(r.code)}</code></span>${r.date?`<span>אירוע: ${fmtDate(r.date)}</span>`:""}<span>${ils(r.total)}</span><span>נוצר ${new Date(r.createdAt).toLocaleDateString("he-IL")}</span>${r.phone?`<span dir="ltr">${esc(r.phone)}</span>`:""}</div>
+      <div class="m">${r.quote?`<span>הצעת מחיר <code>${esc(r.quote)}</code></span>`:""}<span>קוד <code>${esc(r.code)}</code></span>${r.short?`<span dir="ltr">${esc(r.short.replace("https://",""))}</span>`:""}${r.date?`<span>אירוע: ${fmtDate(r.date)}</span>`:""}<span>${ils(r.total)}</span><span>נוצר ${new Date(r.createdAt).toLocaleDateString("he-IL")}</span>${r.phone?`<span dir="ltr">${esc(r.phone)}</span>`:""}</div>
     </div>
     <div class="acts">
       <button class="btn wa sm" data-a="wa" type="button">וואטסאפ</button>
@@ -717,7 +735,7 @@ $("rows").addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const row=b.closest(".row"),r=LIST.find(x=>x.id===row.dataset.id);if(!r)return;
   const a=b.dataset.a;
   if(a==="wa")waSend(r);
-  if(a==="copy"){try{await navigator.clipboard.writeText(r.link);b.textContent="הועתק ✓"}catch(err){b.textContent="נחסם"}setTimeout(()=>b.textContent="העתקה",1500)}
+  if(a==="copy"){try{await navigator.clipboard.writeText(sendLink(r));b.textContent="הועתק ✓"}catch(err){b.textContent="נחסם"}setTimeout(()=>b.textContent="העתקה",1500)}
   if(a==="status")putRec({...r,status:r.status==="signed"?"sent":"signed"});
   if(a==="dup"){fill(r);showTab("new");$("result").classList.remove("on");$("genMsg").className="msg ok";$("genMsg").textContent="הפרטים נטענו – ערכו וצרו קישור חדש";window.scrollTo({top:0,behavior:"smooth"})}
   if(a==="del")row.querySelector(".confirm").classList.add("on");
