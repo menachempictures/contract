@@ -561,10 +561,22 @@ summary .chev::before,summary .chev::after{background:var(--color-gold)}
 .agree-t{color:var(--charcoal-70)}
 .stamp .c{background:var(--color-charcoal);color:var(--color-gold)}
 .stamp b{color:var(--color-charcoal)}
+
+/* touch screens: no sticky hover on buttons */
+@media (hover:none){
+ .btn.primary:hover,.lock .btn:hover{background:var(--color-gold);color:var(--color-charcoal);border-color:var(--color-gold)}
+ .btn.ghost:hover,.btn.wa:hover{background:transparent;border-color:var(--pearl-20)}
+ .chip:hover span{border-color:var(--pearl-20)}
+ .chip input:checked+span{border-color:var(--color-gold)}
+ .linkbtn:hover{color:var(--color-pearl)}
+}
+.btn.primary:active{opacity:.85}
+.btn:disabled{opacity:.75;cursor:progress}
+.btn.primary:disabled{background:var(--color-gold);color:var(--color-charcoal)}
 </style>
 <script>
 /* auto-refresh to the latest published version (GitHub Pages / Safari cache) */
-(function(){var APP_VERSION="202612080933";try{fetch(new URL("version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
+(function(){var APP_VERSION="202612080941";try{fetch(new URL("version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
  if(v&&v!==APP_VERSION&&new URLSearchParams(location.search).get("v")!==v){location.replace(location.pathname+"?v="+v+location.hash)}}).catch(function(){})}catch(e){}})();
 </script>
 </head>
