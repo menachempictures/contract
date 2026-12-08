@@ -562,6 +562,11 @@ summary .chev::before,summary .chev::after{background:var(--color-gold)}
 .stamp .c{background:var(--color-charcoal);color:var(--color-gold)}
 .stamp b{color:var(--color-charcoal)}
 </style>
+<script>
+/* auto-refresh to the latest published version (GitHub Pages / Safari cache) */
+(function(){var APP_VERSION="202612080933";try{fetch(new URL("version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
+ if(v&&v!==APP_VERSION&&new URLSearchParams(location.search).get("v")!==v){location.replace(location.pathname+"?v="+v+location.hash)}}).catch(function(){})}catch(e){}})();
+</script>
 </head>
 <body>
 

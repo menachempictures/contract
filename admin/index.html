@@ -410,6 +410,11 @@ footer{color:var(--pearl-55);border-color:var(--pearl-08)}
 .lock .btn:hover{background:transparent;color:var(--color-gold)}
 .linkbtn.red{color:var(--color-error)}
 </style>
+<script>
+/* auto-refresh to the latest published version (GitHub Pages / Safari cache) */
+(function(){var APP_VERSION="202612080933";try{fetch(new URL("../version.txt",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
+ if(v&&v!==APP_VERSION&&new URLSearchParams(location.search).get("v")!==v){location.replace(location.pathname+"?v="+v+location.hash)}}).catch(function(){})}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -796,8 +801,8 @@ let saveT=null;
 function saveTerms(){
   edStatus();clearTimeout(saveT);$("edSaved").textContent="שומר…";
   saveT=setTimeout(async()=>{
-    try{localStorage.setItem("mp_terms",JSON.stringify(TERMS))}catch(e){}
-    if(db){try{await db.doc("settings/terms").set({terms:JSON.stringify(TERMS),updatedAt:new Date().toISOString()})}catch(e){}}
+    try{localStorage.setItem("mp_terms",JSON.stringify({base:BASE_SIG,terms:TERMS}))}catch(e){}
+    if(db){try{await db.doc("settings/terms").set({terms:JSON.stringify(TERMS),base:BASE_SIG,updatedAt:new Date().toISOString()})}catch(e){}}
     $("edSaved").textContent=db?"נשמר בענן":"נשמר בדפדפן הזה";
   },700);
 }
@@ -821,10 +826,16 @@ $("addSec").onclick=()=>{TERMS.push(["פרק חדש",[[`${TERMS.length+1}.1`,""]
 $("resetTerms").onclick=()=>$("resetConfirm").classList.add("on");
 $("resetNo").onclick=()=>$("resetConfirm").classList.remove("on");
 $("resetYes").onclick=()=>{TERMS=clone(BASE_TERMS);renderEditor();saveTerms();$("resetConfirm").classList.remove("on")};
-try{const t=JSON.parse(localStorage.getItem("mp_terms")||"null");if(Array.isArray(t)&&t.length)TERMS=t}catch(e){}
+/* edits are kept only for the contract version they were made on */
+const BASE_SIG=chk(JSON.stringify(BASE_TERMS))+BASE_TERMS.length;
+let TERMS_RESET=false;
+try{const raw=JSON.parse(localStorage.getItem("mp_terms")||"null");
+  if(raw&&raw.base===BASE_SIG&&Array.isArray(raw.terms)&&raw.terms.length)TERMS=raw.terms;
+  else if(raw){localStorage.removeItem("mp_terms");TERMS_RESET=!!diffTerms(BASE_TERMS,Array.isArray(raw)?raw:raw.terms||[])}
+}catch(e){}
 renderEditor();
 async function loadRemoteTerms(){if(!db)return;try{const d=await db.doc("settings/terms").get();
-  if(d.exists){const t=JSON.parse(d.data().terms);if(Array.isArray(t)&&t.length){TERMS=t;try{localStorage.setItem("mp_terms",d.data().terms)}catch(e){}renderEditor()}}
+  if(d.exists&&d.data().base===BASE_SIG){const t=JSON.parse(d.data().terms);if(Array.isArray(t)&&t.length){TERMS=t;try{localStorage.setItem("mp_terms",JSON.stringify({base:BASE_SIG,terms:t}))}catch(e){}renderEditor()}}
   else if(modifiedCount())saveTerms();}catch(e){}}
 
 $("logout").onclick=()=>window.__mpLogout();
@@ -849,6 +860,7 @@ function freshForm(){fill({crew:[],deliv:[]});$("result").classList.remove("on")
 freshForm();
 window.addEventListener("pageshow",e=>{if(e.persisted)freshForm()});
 $("resetTop").onclick=()=>{freshForm();window.scrollTo({top:0,behavior:"smooth"})};
+if(TERMS_RESET){$("edSaved").textContent="נוסח החוזה עודכן לגרסה החדשה – עריכות מגרסה קודמת אופסו.";renderEditor()}
 </script>
 </body>
 </html>
